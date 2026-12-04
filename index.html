@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Accurate Must the Whitener Be?</title>
+<meta name="description" content="Companion page to the paper: how the error of the whitening matrix transfers to an activation-aware low-rank compressed layer, with bounds tested on seven models.">
+<link rel="canonical" href="https://whitener-bounds.github.io/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a19" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How Accurate Must the Whitener Be?">
+<meta property="og:description" content="Transfer bounds for activation-aware low-rank compression of neural networks. Neurocomputing (2026), 135823.">
+<meta property="og:url" content="https://whitener-bounds.github.io/">
+<meta property="og:image" content="https://whitener-bounds.github.io/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/source-serif-4-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/js/lib/katex/katex.min.css">
+<script>
+  // apply a remembered theme before the first paint
+  try {
+    var t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "How Accurate Must the Whitener Be? Transfer Bounds for Activation-Aware Low-Rank Compression of Neural Networks",
+  "author": [{"@type": "Person", "name": "Van Tien Pham", "identifier": "https://orcid.org/0000-0003-3890-7188",
+    "affiliation": {"@type": "Organization", "name": "Faculty of Information Technology, Ton Duc Thang University"}}],
+  "isPartOf": {"@type": "Periodical", "name": "Neurocomputing", "issn": "0925-2312", "publisher": {"@type": "Organization", "name": "Elsevier"}},
+  "sameAs": "https://doi.org/10.1016/j.neucom.2026.135823",
+  "keywords": ["model compression", "low-rank approximation", "perturbation bounds", "calibration data", "ridge regularization", "neural networks"],
+  "codeRepository": "https://github.com/whitener-bounds/whitener-bounds"
+}
+</script>
+<script defer src="assets/js/lib/katex/katex.min.js"></script>
+<script defer src="assets/js/lib/katex/auto-render.min.js"></script>
+<script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+<a class="visually-hidden" href="#summary">Skip to the summary</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="Back to the top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="12.2" ry="5.4" transform="rotate(-32 16 16)" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><circle cx="16" cy="16" r="7.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+      <span class="brand-title">How Accurate Must the Whitener Be?</span>
+    </a>
+    <nav class="navlinks" aria-label="Sections">
+      <a href="#summary">Summary</a>
+      <a href="#setting">Setting</a>
+      <a href="#transfer">Transfer</a>
+      <a href="#factors">Factors</a>
+      <a href="#damping">Damping</a>
+      <a href="#depth">Depth</a>
+      <a href="#experiments">Experiments</a>
+      <a href="#reproduce">Code</a>
+      <a href="#cite">Cite</a>
+    </nav>
+    <button class="theme-btn" type="button" aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+    </button>
+    <button class="menu-btn" type="button" aria-label="Sections" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+<nav class="mobile-menu" aria-label="Sections">
+  <a href="#summary">Summary</a><a href="#setting">Setting</a><a href="#transfer">Transfer</a><a href="#factors">Factors</a>
+  <a href="#damping">Damping</a><a href="#depth">Depth</a><a href="#experiments">Experiments</a><a href="#reproduce">Code</a><a href="#cite">Cite</a>
+</nav>
+
+<main class="page" id="top">
+
+<!-- =============================================================== hero -->
+<div class="hero l-wide">
+  <div class="kicker">
+    <span><em>Neurocomputing</em>, article 135823</span><span class="dot"></span>
+    <span>2026</span>
+  </div>
+  <h1 class="title">How Accurate Must the Whitener&nbsp;Be?</h1>
+  <p class="subtitle">Transfer Bounds for <span class="nowrap">Activation-Aware</span> <span class="nowrap">Low-Rank</span> Compression of Neural Networks</p>
+  <div class="byline">
+    <span class="author">Van Tien Pham</span>
+    <a class="orcid" href="https://orcid.org/0000-0003-3890-7188" aria-label="ORCID 0000-0003-3890-7188" title="ORCID 0000-0003-3890-7188">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#a6ce39"/><path d="M10.4 23.2H8.6V11.1h1.8zM9.5 9.6a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zM13 11.1h4.8c4.6 0 6.6 3.3 6.6 6.1 0 3-2.4 6.1-6.6 6.1H13zm1.8 10.6h2.9c4.1 0 5-3.1 5-4.5 0-2.3-1.5-4.5-5-4.5h-2.9z" fill="#fff"/></svg>
+    </a>
+    <span class="affil">Faculty of Information Technology, Ton Duc Thang University, Ho Chi Minh City, Vietnam</span>
+  </div>
+  <div class="actions">
+    <a class="btn" href="https://doi.org/10.1016/j.neucom.2026.135823">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 1.8h5.2L12.5 5v9.2H4z"/><path d="M9 1.8V5h3.3M6 8h4.5M6 10.6h4.5"/></svg>Read the paper</a>
+    <a class="btn ghost" href="https://github.com/whitener-bounds/whitener-bounds">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Code and results</a>
+    <a class="btn ghost" href="#cite">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h4v4H4.5c0 1.6.6 2.5 2 3M9 4.5h4v4h-2.5c0 1.6.6 2.5 2 3"/></svg>Cite</a>
+  </div>
+</div>
+
+<!-- =============================================================== summary -->
+<section class="chapter" id="summary" aria-labelledby="h-summary">
+  <div class="chapter-head">
+    <p class="eyebrow">In short</p>
+    <h2 id="h-summary">One estimator, evaluated at many whiteners</h2>
+  </div>
+  <p class="lede">Activation-aware low-rank compression replaces a layer's weight matrix by a
+  rank-\(r\) factorization that preserves the layer's outputs on calibration data. Many such
+  methods evaluate the same classical estimator, reduced-rank regression, at different
+  whitening matrices: the identity, diagonal statistics or damped sample second moments. The
+  paper asks how the error of the whitener transfers to the compressed layer.</p>
+  <div class="stats l-wide">
+    <div class="stat"><div class="v">13,968</div><div class="l">measured cases, and every bound of the paper holds on all of them</div></div>
+    <div class="stat"><div class="v">54–11,000<small>×</small></div><div class="l">width divided by the effective rank of the activation second moment, over 84 layers</div></div>
+    <div class="stat"><div class="v">7<small> models</small></div><div class="l">six language models up to 8B parameters and a vision transformer</div></div>
+    <div class="stat"><div class="v">0.91–0.92</div><div class="l">rank correlation between mean layer-wise excess and perplexity over 17 GPT-2 surrogates</div></div>
+  </div>
+  <ol class="findings">
+    <li data-n="1"><strong>The output transfers.</strong> The output error of the compressed layer is at most
+    \(\rho\) times the optimal one, where \(\rho\) is the spread of the generalized eigenvalues of
+    the surrogate and true second moments. The bound needs no spectral gap, conditioning or
+    invertibility, and it is exactly the worst case over layers for every pair of second moments.</li>
+    <li data-n="2"><strong>The factors do not.</strong> The error of the recovered factors carries the inverse
+    spectral gap, and a layer can have entirely wrong factors with near-optimal output.</li>
+    <li data-n="3"><strong>Damping buys a guarantee.</strong> Activation second moments are numerically singular.
+    For damped surrogates an interpolated bound separates a variance term, governed by an effective
+    dimension, from an explicit bias. The calibration data it needs scale with that effective
+    dimension rather than with the width, and a window-level bound covers dependent calibration
+    tokens.</li>
+    <li data-n="4"><strong>Layers add up.</strong> Layer errors bound the end-to-end error. Mean layer-wise
+    excess predicts perplexity; its main failure, diagonal whitening under aggressive compression,
+    is explained by activation drift.</li>
+  </ol>
+</section>
+
+<!-- =============================================================== setting -->
+<section class="chapter" id="setting" aria-labelledby="h-setting">
+  <div class="chapter-head">
+    <p class="eyebrow">The setting</p>
+    <h2 id="h-setting">Compression as <span class="nowrap">reduced-rank</span> regression</h2>
+  </div>
+  <p>A weight matrix \(W\in\mathbb R^{d\times p}\), with \(d\) inputs and \(p\) outputs, is
+  replaced by a product of two factors of inner dimension \(r\), which cuts the parameter count of
+  the layer from \(dp\) to \(r(d+p)\). Activation-aware methods push a small calibration batch
+  \(X\in\mathbb R^{m\times d}\) through the network and choose the factorization that best
+  preserves the layer's output:</p>
+  \[ M^\star\ \in\ \operatorname*{arg\,min}_{\operatorname{rank}(M)\le r}\ \|XW-XM\|_F . \]
+  <p>With the activation second moment \(\Sigma:=X^\top X\) and any \(S\) with
+  \(S^\top S=\Sigma\), the problem is an ordinary rank-\(r\) approximation in the coordinates
+  defined by \(S\), and its solution is the classical reduced-rank regression estimator,</p>
+  \[ M^\star\ =\ S^{-1}\big[SW\big]_r\ =\ W\,\Pi_r\big(W^\top\Sigma W\big), \]
+  <p>where \([\,\cdot\,]_r\) is a best rank-\(r\) approximation and \(\Pi_r(C)\) the orthogonal
+  projector onto the \(r\) leading eigenvectors of \(C\). In practice it is evaluated with
+  \(\Sigma\) replaced by a <em>surrogate</em> \(\widetilde\Sigma\), the whitener:
+  \(\widetilde M=W\,\Pi_r(W^\top\widetilde\Sigma W)\). The projection form needs no inverse, and
+  the compressed layer depends neither on the square root of \(\widetilde\Sigma\) (Cholesky,
+  symmetric or any other) nor on its scale.</p>
+  <div class="table-wrap">
+    <table class="methods">
+      <thead><tr><th scope="col">Method</th><th scope="col">Whitener \(\widetilde\Sigma\)</th><th scope="col">After the factorization</th></tr></thead>
+      <tbody>
+        <tr><td>Plain SVD</td><td>\(I\)</td><td>none</td></tr>
+        <tr><td>FWSVD</td><td>diagonal, Fisher row sums</td><td>optional fine-tuning</td></tr>
+        <tr><td>ASVD</td><td>\(\operatorname{diag}\big((\tfrac1m\textstyle\sum_t|X_{ti}|)^{2\alpha}\big)\), \(\alpha=\tfrac12\)</td><td>rank search</td></tr>
+        <tr><td>DRONE</td><td>\(X^\top X\) via the SVD of \(X\)</td><td>none</td></tr>
+        <tr><td>SVD-LLM</td><td>Cholesky of \(X^\top X\), shifted if singular</td><td>optional LoRA update</td></tr>
+        <tr><td>SVD-LLM V2</td><td>\(X^\top X\)</td><td>per-matrix rank allocation</td></tr>
+        <tr><td>Swift-SVD</td><td>output covariance, projection form</td><td>none</td></tr>
+        <tr><td>CARE</td><td>\(\big((1-\alpha)C^{1/2}+\alpha\lambda I\big)^2\)</td><td>rank allocation; optional healing</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-caption">Activation-aware low-rank methods whose factorization step is this
+  estimator at some surrogate \(\widetilde\Sigma\) (Table 1 of the paper, which gives the
+  references). The bounds concern the one-shot factorization; they do not cover subsequent
+  fine-tuning. Methods that change the estimator itself, such as entrywise weights or learned
+  truncation, are outside the scope of the paper.</p>
+</section>
+
+<!-- =============================================================== objective transfer -->
+<section class="chapter" id="transfer" aria-labelledby="h-transfer">
+  <div class="chapter-head">
+    <p class="eyebrow">Objective transfer</p>
+    <h2 id="h-transfer">How whitener error reaches the layer</h2>
+  </div>
+  <p>The error of a whitener is measured by how far apart its quadratic form and the true one
+  can be, up to scale.</p>
+  <div class="prop">
+    <div class="prop-title">Definition<span>Whitener discrepancy</span></div>
+    \[ \rho(\widetilde\Sigma\,\|\,\Sigma)\ :=\ \inf\Big\{\sqrt{b/a}\ :\ 0&lt;a\le b,\ \ a\Sigma\preceq\widetilde\Sigma\preceq b\Sigma\Big\}. \]
+    <p>It is finite exactly when \(\widetilde\Sigma\) and \(\Sigma\) have the same null space, and
+    then \(\rho^2=\mu_{\max}/\mu_{\min}\) over the generalized eigenvalues \(\mu\) of the pair on
+    the range of \(\Sigma\). It is unchanged by scaling either matrix, symmetric in its two
+    arguments, cannot increase when both are replaced by \(U^\top\Sigma U\) and
+    \(U^\top\widetilde\Sigma U\), and multiplies along chains:
+    \(\rho(A\|C)\le\rho(A\|B)\,\rho(B\|C)\).</p>
+  </div>
+  <div class="prop">
+    <div class="prop-title">Theorem<span>Objective transfer</span></div>
+    <p>For all \(\Sigma,\widetilde\Sigma\succeq0\),</p>
+    \[ \begin{aligned} \|X(W-\widetilde M)\|_F\ &\le\ \rho_W(\widetilde\Sigma\,\|\,\Sigma)\,\|X(W-M^\star)\|_F\\ &\le\ \rho(\widetilde\Sigma\,\|\,\Sigma)\,\|X(W-M^\star)\|_F , \end{aligned} \]
+    <p>where \(\rho_W(\widetilde\Sigma\|\Sigma):=\rho(W^\top\widetilde\Sigma W\,\|\,W^\top\Sigma W)\)
+    is the discrepancy seen from the output side of the layer.</p>
+  </div>
+  <p>No spectral gap, conditioning or invertibility is assumed. The constant cannot be improved:
+  for \(\Sigma\succ0\), \(\operatorname{rank}\widetilde\Sigma\ge r\) and \(1\le r&lt;\min(d,p)\), the worst ratio of the two errors over all
+  layers \(W\) equals \(\rho(\widetilde\Sigma\|\Sigma)\) exactly, and it is approached by layers
+  with unique minimizers.</p>
+  \[ \sup_{W}\ \frac{\|X(W-\widetilde M)\|_F}{\|X(W-M^\star)\|_F}\ =\ \rho(\widetilde\Sigma\,\|\,\Sigma). \]
+  <p>In particular a singular surrogate, such as a sample second moment computed from fewer
+  tokens than the width, has no multiplicative guarantee at all.</p>
+</section>
+
+<!-- =============================================================== factors -->
+<section class="chapter" id="factors" aria-labelledby="h-factors">
+  <div class="chapter-head">
+    <p class="eyebrow">Factor transfer</p>
+    <h2 id="h-factors">Right output, wrong factors</h2>
+  </div>
+  <p>The output is what compression must preserve, but the factors matter too when they are
+  shared across layers, reused or inspected. For them the spectral gap is unavoidable. Write
+  \(\sigma_i\) for the singular values of \(SW\), \(g_r=\sigma_r-\sigma_{r+1}\) for the gap at
+  the rank, and \(\varepsilon=(\rho-1)/(\rho+1)\).</p>
+  <div class="prop">
+    <div class="prop-title">Theorem<span>Factor transfer</span></div>
+    <p>If \(\Sigma,\widetilde\Sigma\succ0\), \(g_r&gt;0\), \(\varepsilon\le1/2\) and
+    \(\varepsilon\sigma_1\le g_r/2\), then</p>
+    \[ \frac{\|X(M^\star-\widetilde M)\|_F}{\|XW\|_F}\ \le\ \varepsilon\Big(4+\frac{2\sigma_1}{g_r}\Big). \]
+  </div>
+  <p>The amplification \(\sigma_1/g_r\) is real, not an artifact of the proof. A two-by-two layer
+  shows it: with \(X=I\), \(W=\operatorname{diag}(1+g,1)\), rank one and the whitener
+  \(\widetilde\Sigma=\operatorname{diag}\big(1,(1+\delta)^2\big)\), once \(\delta\) exceeds the gap
+  \(g\) the whitener keeps the wrong direction. The output error is then only \(1+g\) times the
+  optimum, within the bound \(\rho=1+\delta\), but the factors are entirely wrong.</p>
+
+  <figure class="fig l-wide" id="separation" aria-labelledby="sep-title">
+    <div class="fig-frame">
+      <div class="fig-head">
+        <p class="fig-title" id="sep-title">A layer with near-optimal output and wrong factors</p>
+        <p class="fig-sub">Move the gap \(g\) and the whitener error \(\delta\). Each panel shows the
+        image of the unit circle under the layer as that panel's second moment sees it; rank one
+        keeps the longer axis (solid).</p>
+      </div>
+      <div class="controls">
+        <div class="slider"><label for="sep-g">gap \(g\)</label><input id="sep-g" type="range" min="0.02" max="0.6" step="0.01" value="0.1"><output id="sep-g-out" for="sep-g">0.10</output></div>
+        <div class="slider"><label for="sep-d">whitener error \(\delta\)</label><input id="sep-d" type="range" min="0" max="0.6" step="0.01" value="0.25"><output id="sep-d-out" for="sep-d">0.25</output></div>
+      </div>
+      <div class="fig-body">
+        <svg class="demo-svg" role="img" aria-label="Two ellipses: the layer seen by the true second moment and by the whitener, with the axis that rank one keeps"></svg>
+      </div>
+      <div class="readouts">
+        <div class="readout"><div class="l">whitener discrepancy \(\rho(\widetilde\Sigma\|\Sigma)\)</div><div class="v" id="sep-rho">1.25</div></div>
+        <div class="readout"><div class="l">output error, relative to the optimum</div><div class="v" id="sep-ratio">1.10</div></div>
+        <div class="readout"><div class="l">factor error \(\|X(M^\star-\widetilde M)\|_F/\|XW\|_F\)</div><div class="v" id="sep-factor">100%</div></div>
+      </div>
+      <div class="fig-foot">
+        <p id="sep-verdict" aria-live="polite"></p>
+        <p>The example of the paper's proposition on the objective–factor separation, computed
+        exactly. As \(\delta\) and \(g\) shrink together, the output ratio tends to one while the
+        factor error stays at 100%, and the amplification \(\sigma_1/g_r=(1+g)/g\) of the factor
+        bound diverges.</p>
+      </div>
+    </div>
+  </figure>
+</section>
+
+<!-- =============================================================== damping -->
+<section class="chapter" id="damping" aria-labelledby="h-damping">
+  <div class="chapter-head">
+    <p class="eyebrow">Low effective rank</p>
+    <h2 id="h-damping">Damping, and how much calibration data it needs</h2>
+  </div>
+  <p>Activation second moments are numerically singular: their effective rank
+  \(\operatorname{erank}(\Sigma)=\operatorname{tr}(\Sigma)/\|\Sigma\|_{\rm op}\) is 54 to
+  \(1.1\times10^4\) times smaller than the width in every model studied. A surrogate that is not
+  accurate in the near-null directions of \(\Sigma\) then has a large discrepancy, and a sample
+  second moment from fewer tokens than the width has an infinite one. Between the multiplicative
+  bound and an additive one, which charges \(\|\widetilde\Sigma-\Sigma\|_{\rm op}\), the paper
+  proves an interpolated bound, measured in the geometry of \(\Sigma+\lambda I\):</p>
+  <div class="prop">
+    <div class="prop-title">Theorem<span>Interpolated transfer</span></div>
+    <p>Let \(f(M)=\|X(W-M)\|_F^2\), \(\Sigma,\widetilde\Sigma\succeq0\), \(c&gt;0\), \(\lambda&gt;0\) and</p>
+    \[ \varepsilon_\lambda\ :=\ \Big\|(\Sigma+\lambda I)^{-1/2}\big(c\widetilde\Sigma-\Sigma\big)(\Sigma+\lambda I)^{-1/2}\Big\|_{\rm op}. \]
+    <p>If \(\varepsilon_\lambda&lt;1\), then</p>
+    \[ \begin{aligned} (1-\varepsilon_\lambda)\,f(\widetilde M)\ &\le\ (1+\varepsilon_\lambda)\,f(M^\star)\\ &\quad+\ \varepsilon_\lambda\lambda\Big(\|W-M^\star\|_F^2+\|W-\widetilde M\|_F^2\Big). \end{aligned} \]
+  </div>
+  <p>For the damped sample surrogate \(\Sigma_m+\lambda I\), it separates the two effects of the
+  ridge. With the optimal error \(\mathcal R^2=f(M^\star)\), the relative ridge
+  \(\lambda=\lambda_{\rm rel}\tau\), \(\tau=\operatorname{tr}(\Sigma)/d\), and
+  \(\nu^\star=\tau\|W-M^\star\|_F^2/\mathcal R^2\), of order one on most layers, and
+  \(\varepsilon_\lambda\) taken with \(\widetilde\Sigma=\Sigma_m\) and \(c=1\),</p>
+  <div class="prop">
+    <div class="prop-title">Corollary<span>Damped surrogate</span></div>
+    <p>If \(\varepsilon_\lambda&lt;1\), then</p>
+    \[ \frac{\|X(W-\widetilde M_\lambda)\|_F^2}{\mathcal R^2}\ \le\ \underbrace{\rho_\lambda^2}_{\text{variance}}\Big(1+\underbrace{\lambda_{\rm rel}\,\nu^\star}_{\text{bias}}\Big), \]
+    <p>where \(\rho_\lambda:=\rho(\Sigma_m+\lambda I\,\|\,\Sigma+\lambda I)\) and
+    \(\rho_\lambda^2\le(1+\varepsilon_\lambda)/(1-\varepsilon_\lambda)\).</p>
+  </div>
+  <p>The variance factor is finite as soon as \(\varepsilon_\lambda&lt;1\), which does not require
+  \(\Sigma_m\) to be invertible: damping is what makes a multiplicative guarantee available with
+  fewer calibration tokens than the width. The bias factor is explicit:
+  \(\lambda_{\rm rel}=10^{-4}\) costs at most about \(10^{-4}\) of the optimal squared error when
+  \(\nu^\star\) is of order one, whereas \(\lambda_{\rm rel}=10^{-1}\) can cost tens of percent.</p>
+  <p>How much data the variance term needs depends on the effective dimension
+  \(d_\lambda=\operatorname{tr}\,\Sigma(\Sigma+\lambda I)^{-1}\), not on the width. For independent
+  sub-Gaussian tokens and \(\eta\le1\), a ridge with \(\lambda_{\rm rel}\le\eta/(4\nu^\star)\) and
+  \(m\gtrsim d_\lambda/\eta^2\) tokens give \(\|X(W-\widetilde M_\lambda)\|_F^2\le(1+\eta)\mathcal R^2\).
+  Calibration tokens, however, come in windows of consecutive text and are far from independent;
+  for independent windows, a matrix Bernstein inequality bounds \(\varepsilon_\lambda\) through a
+  single measurable constant, with no restriction on the tails or on the dependence within a
+  window. Both terms can be estimated from two halves of the calibration set, which gives three
+  calibration-only rules for the ridge: a certificate, the minimizer of the plug-in bound, and
+  split-half cross-validation.</p>
+</section>
+
+<!-- =============================================================== depth -->
+<section class="chapter" id="depth" aria-labelledby="h-depth">
+  <div class="chapter-head">
+    <p class="eyebrow">From layers to networks</p>
+    <h2 id="h-depth">Layer errors add up, and independent calibration adds drift</h2>
+  </div>
+  <p>A network compresses many layers, each fed by layers that are themselves compressed. If the
+  rest of the network is \(L_\ell\)-Lipschitz in the output of layer \(\ell\), the change of the
+  network's output is bounded by the layer errors
+  \(e_\ell=\|\hat X_\ell(W_\ell-M_\ell)\|_F\) on the activations \(\hat X_\ell\) of the
+  compressed prefix:</p>
+  \[ \|N_L-N_0\|_F\ \le\ \sum_{\ell=1}^{L}L_\ell\,e_\ell . \]
+  <p>Sequential calibration estimates the second moment \(\hat\Sigma_\ell\) of these activations,
+  so every layer bound applies to it directly. Independent calibration estimates the second
+  moment \(\Sigma_\ell\) of the uncompressed network instead, and pays for the difference:</p>
+  \[ \rho(\widetilde\Sigma_\ell\,\|\,\hat\Sigma_\ell)\ \le\ \underbrace{\rho(\widetilde\Sigma_\ell\,\|\,\Sigma_\ell)}_{\text{estimation}}\ \cdot\ \underbrace{\rho(\Sigma_\ell\,\|\,\hat\Sigma_\ell)}_{\text{activation drift}} . \]
+  <p>The drift grows with depth and with the aggressiveness of compression. Written with the
+  optimal layer errors \(\hat{\mathcal R}_\ell\), the bound is a sum of layer-wise error ratios
+  weighted by \(L_\ell\hat{\mathcal R}_\ell\): the mean layer-wise excess predicts the
+  end-to-end error when these weights are comparable across layers, and can fail when a surrogate
+  concentrates its excess on layers with large downstream sensitivity.</p>
+</section>
+
+<!-- =============================================================== experiments -->
+<section class="chapter" id="experiments" aria-labelledby="h-experiments">
+  <div class="chapter-head">
+    <p class="eyebrow">Experiments</p>
+    <h2 id="h-experiments">What the measurements show</h2>
+  </div>
+  <p>The bounds are tested on seven models: GPT-2, OPT-1.3B, Llama-2-7B, Llama-3.1-8B,
+  Mistral-7B, Qwen2.5-7B and the vision transformer ViT-B/16, at 84 profiled layers with widths
+  from 768 to 18,944. Every bound holds on all 13,968 measured cases.</p>
+
+  <figure class="fig l-wide" id="fig-1" aria-labelledby="fig1-title">
+    <div class="fig-frame">
+      <div class="fig-head">
+        <p class="fig-title" id="fig1-title">Figure 1. Layer-wise measurements</p>
+        <p class="fig-sub">Second moments, calibration size and damping on the profiled layers of all seven models.</p>
+      </div>
+      <div class="fig-paper">
+        <a href="assets/img/fig1.svg" title="Open the figure at full size"><img src="assets/img/fig1.svg" width="680" height="422" loading="lazy" decoding="async"
+          alt="Four log-log panels: (a) effective rank against width for every profiled layer of seven models; (b) median squared excess against the number of calibration tokens, contiguous windows above independently sampled tokens; (c) median squared excess against the relative ridge for three calibration sizes; (d) increase of the squared excess caused by the ridge against its bound, all points below the line of equality."></a>
+      </div>
+      <div class="fig-foot">
+        <p><strong>(a)</strong> Effective rank of the activation second moment for every profiled
+        layer, against the width. <strong>(b)</strong> Median squared excess of the undamped sample
+        surrogate, \(f(\widetilde M)/f(M^\star)-1\), against the number of calibration tokens, for
+        contiguous 512-token windows (solid) and the same number of tokens sampled independently
+        from the same pool (dashed). <strong>(c)</strong> Median squared excess of the damped
+        surrogate \(\Sigma_m+\lambda I\) against the relative ridge, pooled over the layers of the
+        six language models. <strong>(d)</strong> Increase of the squared excess caused by the
+        ridge at the largest \(m\), against the bias term \(\lambda_{\rm rel}\nu^\star\) of the
+        damped bound (dashed: equality), all seven models. All ranks are one eighth of full rank.</p>
+      </div>
+    </div>
+  </figure>
+
+  <p>In every model and at every depth the effective rank lies between 1.06 and 41.5 (panel a),
+  so any surrogate that is not close to \(\Sigma\) in its near-null directions has a large
+  discrepancy. At equal token counts, contiguous windows give 2.0 to 2.7 times the squared excess
+  of tokens sampled independently from the same pool, and need 2.7 to 4.6 times as many tokens
+  to reach the same median excess (panel b): consecutive tokens are strongly dependent, which the
+  window-level bound accounts for. With few calibration tokens stronger damping reduces the
+  excess, with many it increases it (panel c), and the measured cost of damping lies below its
+  bias term in all 1,728 cases (panel d).</p>
+
+  <figure class="fig l-wide" id="fig-2" aria-labelledby="fig2-title">
+    <div class="fig-frame">
+      <div class="fig-head">
+        <p class="fig-title" id="fig2-title">Figure 2. Errors across depth</p>
+        <p class="fig-sub">GPT-2 with every MLP matrix compressed to a fraction \(\varphi\) of full rank.</p>
+      </div>
+      <div class="fig-paper">
+        <a href="assets/img/fig2.svg" title="Open the figure at full size"><img src="assets/img/fig2.svg" width="680" height="418" loading="lazy" decoding="async"
+          alt="Four panels over the compressed matrices of GPT-2: (a) relative hidden-state error after each block, lower with sequential calibration; (b) activation drift, growing with depth and larger at the more aggressive compression; (c) ratio of the local errors of the diagonal and identity whiteners, above one in the second half of the network on compressed activations; (d) downstream sensitivity of each matrix."></a>
+      </div>
+      <div class="fig-foot">
+        <p><strong>(a)</strong> Relative error of the hidden state after each block on held-out
+        WikiText-2 at \(\varphi=0.25\), with sequential (solid) and independent (dashed)
+        calibration. <strong>(b)</strong> Discrepancy between the second moments of the
+        uncompressed and of the compressed prefix at the input of each compressed matrix: the
+        activation drift that independent calibration adds to the whitener error.
+        <strong>(c)</strong> Ratio of the local errors \(e_\ell\) of the diagonal and identity
+        whiteners (independent calibration), on the activations of the compressed network (solid)
+        and on clean activations (dashed); below one, the diagonal whitener is better.
+        <strong>(d)</strong> Downstream sensitivity \(\hat L_\ell\) of each matrix, estimated by
+        compressing it alone.</p>
+      </div>
+    </div>
+  </figure>
+
+  <p>End to end, with one exception discussed below, plain truncation is worst and the sample
+  second moment improves with the calibration size; from \(2^{16}\) tokens on it is better than
+  the diagonal and ASVD whiteners in both models, both pipelines and both datasets. On GPT-2 at \(\varphi=0.5\) with sequential calibration, WikiText-2
+  perplexity falls from 2,556 with plain truncation and 218 with the diagonal whitener to 108
+  with 1,024 calibration tokens, 55.8 with 4,096 and 42.9 with \(2^{18}\), against 42.6 with the
+  reference whitener (29.95 uncompressed). On Llama-2-7B at 80% of the parameters, with independent calibration, it falls
+  from \(1.8\times10^4\) and 27.0 for the same two whiteners to 24.1 with 4,096 tokens and 8.61
+  with \(2^{18}\) (5.47 uncompressed). Across the 17 GPT-2 surrogates, the mean layer-wise excess predicts perplexity
+  with rank correlation 0.91 to 0.92.</p>
+  <p>The exception is GPT-2 at \(\varphi=0.25\), where the diagonal whitener has a lower mean
+  layer-wise excess than plain truncation (0.231 against 0.327) but a far higher perplexity
+  (\(1.8\times10^4\) against 5,592). The excess is measured on clean activations, on which the
+  diagonal whitener is the better of the two for every matrix. On the activations that actually
+  reach each layer, it is worse in the second half of the network (panel c), and the drift that
+  independent calibration adds reaches 61 at \(\varphi=0.5\) and 596 at \(\varphi=0.25\)
+  (panel b).</p>
+</section>
+
+<!-- =============================================================== reproduce -->
+<section class="chapter" id="reproduce" aria-labelledby="h-reproduce">
+  <div class="chapter-head">
+    <p class="eyebrow">Code and results</p>
+    <h2 id="h-reproduce">Reproduce every number</h2>
+  </div>
+  <p>The <a href="https://github.com/whitener-bounds/whitener-bounds">code
+  repository</a> holds the experiments, the summary of every run behind the paper, and the
+  scripts that turn the summaries into its tables, figures and the numbers its text quotes. Those
+  need only a CPU and the Python standard library:</p>
+  <div class="copy-wrap">
+<pre class="code no-math" id="repro">git clone https://github.com/whitener-bounds/whitener-bounds
+cd whitener-bounds
+make check    <span class="c"># results/ -&gt; tables, figures and numbers, verified byte for byte</span></pre>
+    <button class="linkbtn copy-btn" type="button" data-copy="#repro">Copy</button>
+  </div>
+  <p>Rerunning the experiments needs a CUDA GPU, with 80 GB for the 7–8B models; the repository
+  lists every run of the paper with its arguments.</p>
+</section>
+
+<!-- =============================================================== cite -->
+<section class="chapter" id="cite" aria-labelledby="h-cite">
+  <div class="chapter-head">
+    <p class="eyebrow">Citation</p>
+    <h2 id="h-cite">Cite this work</h2>
+  </div>
+  <p class="cite-text">V.T. Pham, How accurate must the whitener be? Transfer bounds for activation-aware low-rank
+  compression of neural networks, <em>Neurocomputing</em> (2026) 135823.
+  <a href="https://doi.org/10.1016/j.neucom.2026.135823">https://doi.org/10.1016/j.neucom.2026.135823</a></p>
+  <div class="bib copy-wrap">
+<pre id="bibtex" class="no-math">@article{pham2026whitener,
+  author  = {Pham, Van Tien},
+  title   = {How Accurate Must the Whitener Be? {T}ransfer Bounds for
+             Activation-Aware Low-Rank Compression of Neural Networks},
+  journal = {Neurocomputing},
+  year    = {2026},
+  pages   = {135823},
+  doi     = {10.1016/j.neucom.2026.135823}
+}</pre>
+    <button class="linkbtn copy-btn" type="button" data-copy="#bibtex">Copy BibTeX</button>
+  </div>
+</section>
+
+<footer class="footer l-wide">
+  <div class="footer-grid">
+    <div>
+      <h5>How Accurate Must the Whitener Be?</h5>
+      <p style="margin:0">Companion page to the article published in <em>Neurocomputing</em>
+      (Elsevier). The figures and the results quoted here are from the article; the site's code is
+      under the Apache License 2.0. Questions and corrections are welcome as
+      <a href="https://github.com/whitener-bounds/whitener-bounds/issues">issues on the code repository</a>.</p>
+    </div>
+    <div>
+      <h5>Paper</h5>
+      <ul><li><a href="https://doi.org/10.1016/j.neucom.2026.135823">DOI 10.1016/j.neucom.2026.135823</a></li><li><a href="#cite">BibTeX</a></li></ul>
+    </div>
+    <div>
+      <h5>Code and results</h5>
+      <ul><li><a href="https://github.com/whitener-bounds/whitener-bounds">whitener-bounds</a></li><li><a href="https://github.com/whitener-bounds/whitener-bounds/tree/main/results">Run summaries</a></li><li><a href="https://github.com/whitener-bounds/whitener-bounds.github.io">Source of this page</a></li></ul>
+    </div>
+  </div>
+</footer>
+</main>
+</body>
+</html>

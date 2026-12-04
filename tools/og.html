@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>Social preview card</title>
+<!-- Renders assets/img/og.png (1200 x 630): open with a local server and screenshot,
+     e.g. google-chrome --headless=new --window-size=1200,630 --virtual-time-budget=5000 --screenshot=og.png http://127.0.0.1:8000/tools/og.html -->
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/js/lib/katex/katex.min.css">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--bg); }
+  .card { position: relative; width: 1200px; height: 630px; box-sizing: border-box; padding: 64px 64px 56px;
+    display: grid; grid-template-columns: 560px minmax(0, 1fr); gap: 40px; }
+  .bar { position: absolute; left: 64px; top: 0; width: 96px; height: 8px; border-radius: 0 0 4px 4px; background: var(--accent); }
+  .k { font-family: var(--font-sans); font-size: 17px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+  h1 { font-family: var(--font-serif); font-size: 64px; line-height: 1.02; letter-spacing: -0.025em; font-weight: 650;
+    margin: 22px 0 20px; color: var(--ink); }
+  .sub { font-family: var(--font-serif); font-size: 24px; line-height: 1.35; color: var(--ink-2); margin: 0; }
+  .who { position: absolute; left: 64px; bottom: 56px; font-family: var(--font-sans); font-size: 19px; color: var(--ink); }
+  .who span { color: var(--ink-2); }
+  .art { align-self: center; background: var(--bg-2); border-radius: 14px; padding: 18px 18px 20px; }
+  .art svg { display: block; margin: 0 auto; }
+  .art svg text { font-family: var(--font-sans); }
+  .bound { text-align: center; font-size: 18px; white-space: nowrap; margin: 14px 0 6px; color: var(--ink); }
+  .note { font-family: var(--font-sans); font-size: 15px; color: var(--ink-2); text-align: center; margin: 0; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="bar"></div>
+  <div>
+    <div class="k"><em>Neurocomputing</em>, article 135823 · 2026</div>
+    <h1>How Accurate Must the Whitener&nbsp;Be?</h1>
+    <p class="sub">Transfer bounds for activation&#8209;aware low&#8209;rank compression of neural networks</p>
+  </div>
+  <div class="art">
+    <!-- the two-by-two example of the page: g = 0.1, delta = 0.25 -->
+    <svg id="ell" width="428" height="236" viewBox="0 0 428 236"></svg>
+    <div class="bound" id="bound"></div>
+    <p class="note">The output transfers. The factors need not.</p>
+  </div>
+  <div class="who">Van Tien Pham <span>· whitener-bounds.github.io</span></div>
+</div>
+<script src="../assets/js/lib/katex/katex.min.js"></script>
+<script>
+  katex.render(String.raw`\|X(W-\widetilde M)\|_F\ \le\ \rho(\widetilde\Sigma\,\|\,\Sigma)\,\|X(W-M^\star)\|_F`,
+    document.getElementById("bound"), { displayMode: false });
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("ell");
+  const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, x] of Object.entries(attrs)) n.setAttribute(k, x);
+    if (text) n.textContent = text;
+    return svg.appendChild(n);
+  };
+  const S = 62, g = 0.1, d = 0.25;
+  [[107, "exact objective", 1 + g, 1], [321, "whitener", 1 + g, 1 + d]].forEach(([cx, title, a, b]) => {
+    const cy = 132, keep1 = a > b;
+    el("rect", { x: cx - 103, y: 0, width: 206, height: 236, rx: 10, fill: v("--bg"), stroke: v("--rule") });
+    el("text", { x: cx, y: 26, "text-anchor": "middle", "font-size": 16, "font-weight": 650, fill: v("--ink") }, title);
+    el("circle", { cx, cy, r: S, fill: "none", stroke: v("--axis"), "stroke-dasharray": "3 4" });
+    el("ellipse", { cx, cy, rx: S * a, ry: S * b, fill: v("--accent-soft"), "fill-opacity": 0.7, stroke: v("--accent"), "stroke-width": 1.6 });
+    const kept = { stroke: v("--accent"), "stroke-width": 4.5, "stroke-linecap": "round" };
+    const dropped = { stroke: v("--muted"), "stroke-width": 2, "stroke-linecap": "round", "stroke-dasharray": "2 5" };
+    el("line", { x1: cx, y1: cy, x2: cx + S * a, y2: cy, ...(keep1 ? kept : dropped) });
+    el("line", { x1: cx, y1: cy, x2: cx, y2: cy - S * b, ...(keep1 ? dropped : kept) });
+  });
+  document.fonts.ready.then(() => { document.body.dataset.ready = "1"; });
+</script>
+</body>
+</html>
