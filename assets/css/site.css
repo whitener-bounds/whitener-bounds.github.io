@@ -121,6 +121,7 @@ sup, sub { line-height: 0; }
 .page > *, .chapter > * { grid-column: text; min-width: 0; }
 .page > .l-wide, .chapter > .l-wide { grid-column: wide; }
 section.chapter { display: contents; }
+/* such an element has no box, so a link to it cannot scroll: the ids are on the chapter heads */
 
 /* ------------------------------------------------------------------ navigation */
 

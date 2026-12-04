@@ -39,9 +39,11 @@ function onScroll() {
   topbar?.classList.toggle("scrolled", y > 140);
   const h = document.documentElement.scrollHeight - window.innerHeight;
   if (progress) progress.style.transform = `scaleX(${h > 0 ? Math.min(1, y / h) : 0})`;
-  // the last section whose head has passed the top third of the viewport
+  // the last section whose head has passed the top third of the viewport, and the last section
+  // once the page is scrolled to the bottom
   let current = null;
   for (const t of targets) if (t.getBoundingClientRect().top < window.innerHeight * 0.35) current = t.id;
+  if (h > 0 && y >= h - 2 && targets.length) current = targets[targets.length - 1].id;
   links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${current}`));
 }
 window.addEventListener("scroll", onScroll, { passive: true });
