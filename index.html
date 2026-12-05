@@ -131,10 +131,10 @@
     <li data-n="2"><strong>The factors do not.</strong> The error of the recovered factors carries the inverse
     spectral gap, and a layer can have entirely wrong factors with near-optimal output.</li>
     <li data-n="3"><strong>Damping buys a guarantee.</strong> Activation second moments are numerically singular.
-    For damped surrogates an interpolated bound separates a variance term, governed by an effective
-    dimension, from an explicit bias. The calibration data it needs scale with that effective
-    dimension rather than with the width, and a window-level bound covers dependent calibration
-    tokens.</li>
+    For damped surrogates, the multiplicative bound applied to the damped objective separates a
+    variance term, governed by an effective dimension, from an explicit bias. The calibration data
+    it needs scale with that effective dimension rather than with the width, and a window-level
+    bound covers dependent calibration tokens.</li>
     <li data-n="4"><strong>Layers add up.</strong> Layer errors bound the end-to-end error. Mean layer-wise
     excess predicts perplexity; its main failure, diagonal whitening under aggressive compression,
     is explained by activation drift.</li>
@@ -174,7 +174,7 @@
         <tr><td>SVD-LLM</td><td>Cholesky of \(X^\top X\), shifted if singular</td><td>optional LoRA update</td></tr>
         <tr><td>SVD-LLM V2</td><td>\(X^\top X\)</td><td>per-matrix rank allocation</td></tr>
         <tr><td>Swift-SVD</td><td>output covariance, projection form</td><td>none</td></tr>
-        <tr><td>CARE</td><td>\(\big((1-\alpha)C^{1/2}+\alpha\lambda I\big)^2\)</td><td>rank allocation; optional healing</td></tr>
+        <tr><td>CARE</td><td>\(\big((1-\alpha)\Sigma^{1/2}+\alpha\lambda I\big)^2\)</td><td>rank allocation; optional healing</td></tr>
       </tbody>
     </table>
   </div>
@@ -213,7 +213,7 @@
   <p>No spectral gap, conditioning or invertibility is assumed. The constant cannot be improved:
   for \(\Sigma\succ0\), \(\operatorname{rank}\widetilde\Sigma\ge r\) and \(1\le r&lt;\min(d,p)\), the worst ratio of the two errors over all
   layers \(W\) equals \(\rho(\widetilde\Sigma\|\Sigma)\) exactly, and it is approached by layers
-  with unique minimizers.</p>
+  for which both projectors \(\Pi_r\) are unique.</p>
   \[ \sup_{W}\ \frac{\|X(W-\widetilde M)\|_F}{\|X(W-M^\star)\|_F}\ =\ \rho(\widetilde\Sigma\,\|\,\Sigma). \]
   <p>In particular a singular surrogate, such as a sample second moment computed from fewer
   tokens than the width, has no multiplicative guarantee at all.</p>
@@ -231,7 +231,7 @@
   the rank, and \(\varepsilon=(\rho-1)/(\rho+1)\).</p>
   <div class="prop">
     <div class="prop-title">Theorem<span>Factor transfer</span></div>
-    <p>If \(\Sigma,\widetilde\Sigma\succ0\), \(g_r&gt;0\), \(\varepsilon\le1/2\) and
+    <p>If \(\Sigma,\widetilde\Sigma\succ0\), \(g_r&gt;0\) and
     \(\varepsilon\sigma_1\le g_r/2\), then</p>
     \[ \frac{\|X(M^\star-\widetilde M)\|_F}{\|XW\|_F}\ \le\ \varepsilon\Big(4+\frac{2\sigma_1}{g_r}\Big). \]
   </div>
@@ -292,8 +292,9 @@
     <p>If \(\varepsilon_\lambda&lt;1\), then</p>
     \[ \begin{aligned} (1-\varepsilon_\lambda)\,f(\widetilde M)\ &\le\ (1+\varepsilon_\lambda)\,f(M^\star)\\ &\quad+\ \varepsilon_\lambda\lambda\Big(\|W-M^\star\|_F^2+\|W-\widetilde M\|_F^2\Big). \end{aligned} \]
   </div>
-  <p>For the damped sample surrogate \(\Sigma_m+\lambda I\), it separates the two effects of the
-  ridge. With the optimal error \(\mathcal R^2=f(M^\star)\), the relative ridge
+  <p>For the damped sample surrogate \(\Sigma_m+\lambda I\), the multiplicative bound applied to
+  the damped objective \(f(M)+\lambda\|W-M\|_F^2\) separates the two effects of the ridge. With
+  the optimal error \(\mathcal R^2=f(M^\star)\), the relative ridge
   \(\lambda=\lambda_{\rm rel}\tau\), \(\tau=\operatorname{tr}(\Sigma)/d\), and
   \(\nu^\star=\tau\|W-M^\star\|_F^2/\mathcal R^2\), of order one on most layers, and
   \(\varepsilon_\lambda\) taken with \(\widetilde\Sigma=\Sigma_m\) and \(c=1\),</p>
