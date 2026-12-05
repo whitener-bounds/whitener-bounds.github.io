@@ -125,19 +125,21 @@
   </div>
   <ol class="findings">
     <li data-n="1"><strong>The output transfers.</strong> The output error of the compressed layer is at most
-    \(\rho\) times the optimal one, where \(\rho\) is the spread of the generalized eigenvalues of
-    the surrogate and true second moments. The bound needs no spectral gap, conditioning or
-    invertibility, and it is exactly the worst case over layers for every pair of second moments.</li>
-    <li data-n="2"><strong>The factors do not.</strong> The error of the recovered factors carries the inverse
-    spectral gap, and a layer can have entirely wrong factors with near-optimal output.</li>
-    <li data-n="3"><strong>Damping buys a guarantee.</strong> Activation second moments are numerically singular.
-    For damped surrogates, the multiplicative bound applied to the damped objective separates a
-    variance term, governed by an effective dimension, from an explicit bias. The calibration data
-    it needs scale with that effective dimension rather than with the width, and a window-level
-    bound covers dependent calibration tokens.</li>
+    \(\rho\) times the optimal one, where \(\rho^2\) is the ratio of the largest to the smallest
+    generalized eigenvalue of the surrogate and true second moments. The bound needs no spectral
+    gap, conditioning or invertibility, and it is exactly the worst case over layers for every pair
+    of second moments.</li>
+    <li data-n="2"><strong>The factors do not.</strong> The error of the recovered factors grows with the inverse
+    spectral gap, and entirely wrong factors can give near-optimal output.</li>
+    <li data-n="3"><strong>Damping buys a guarantee.</strong> Activation second moments have small effective
+    ranks, which makes \(\rho\) large even for accurate surrogates. For damped surrogates, the
+    multiplicative bound applied to the damped objective separates a variance term, governed by an
+    effective dimension, from an explicit bias. The calibration data it needs scale with that
+    effective dimension rather than with the width, and a window-level bound covers dependent
+    calibration tokens.</li>
     <li data-n="4"><strong>Layers add up.</strong> Layer errors bound the end-to-end error. Mean layer-wise
-    excess predicts perplexity; its main failure, diagonal whitening under aggressive compression,
-    is explained by activation drift.</li>
+    excess predicts GPT-2 perplexity; its main failure, diagonal whitening under aggressive
+    compression, is explained by activation drift.</li>
   </ol>
 </section>
 
@@ -278,11 +280,12 @@
     <p class="eyebrow">Low effective rank</p>
     <h2 id="h-damping">Damping, and how much calibration data it needs</h2>
   </div>
-  <p>Activation second moments are numerically singular: their effective rank
-  \(\operatorname{erank}(\Sigma)=\operatorname{tr}(\Sigma)/\|\Sigma\|_{\rm op}\) is 54 to
-  \(1.1\times10^4\) times smaller than the width in every model studied. A surrogate that is not
-  accurate in the near-null directions of \(\Sigma\) then has a large discrepancy, and a sample
-  second moment from fewer tokens than the width has an infinite one. Between the multiplicative
+  <p>In every model studied, the effective rank
+  \(\operatorname{erank}(\Sigma)=\operatorname{tr}(\Sigma)/\|\Sigma\|_{\rm op}\) of the activation
+  second moment is 54 to \(1.1\times10^4\) times smaller than the width: most directions carry
+  almost no energy. A surrogate that is not accurate in these near-null directions then has a
+  large discrepancy, and a sample second moment from fewer tokens than the width has an infinite
+  one. Between the multiplicative
   bound and an additive one, which charges \(\|\widetilde\Sigma-\Sigma\|_{\rm op}\), the paper
   proves an interpolated bound, measured in the geometry of \(\Sigma+\lambda I\):</p>
   <div class="prop">
