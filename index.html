@@ -119,7 +119,7 @@
   sample second moment, often damped. The paper studies how errors in the whitener transfer to
   the compressed layer.</p>
   <div class="stats l-wide">
-    <div class="stat"><div class="v">13,968</div><div class="l">measured cases, and every bound of the paper holds on all of them</div></div>
+    <div class="stat"><div class="v">13,968</div><div class="l">cases on which the paper measures how tight its bounds are</div></div>
     <div class="stat"><div class="v">54–11,000<small>×</small></div><div class="l">width divided by the effective rank of the activation second moment, over 84 layers</div></div>
     <div class="stat"><div class="v">7<small> models</small></div><div class="l">six language models up to 8B parameters and a vision transformer</div></div>
     <div class="stat"><div class="v">0.91–0.92</div><div class="l">rank correlation between mean layer-wise excess and perplexity over 17 GPT-2 surrogates</div></div>
@@ -136,9 +136,9 @@
     <li data-n="3"><strong>Damping buys a guarantee.</strong> Activation second moments have small effective
     ranks, which makes \(\rho\) large even for accurate surrogates. For damped surrogates, the
     multiplicative bound applied to the damped objective separates a variance term, governed by an
-    effective dimension, from an explicit bias. The calibration data it needs scale with that
-    effective dimension rather than with the width, and a window-level bound covers dependent
-    calibration tokens.</li>
+    effective dimension, from an explicit bias. More damping lowers that dimension, and with it the
+    calibration data needed, but raises the bias. A window-level bound covers dependent calibration
+    tokens.</li>
     <li data-n="4"><strong>Layers add up.</strong> Layer errors bound the end-to-end error. Mean layer-wise
     excess predicts GPT-2 perplexity; its main failure, diagonal whitening under aggressive
     compression, is explained by activation drift.</li>
@@ -356,9 +356,10 @@
     <p class="eyebrow">Experiments</p>
     <h2 id="h-experiments">What the measurements show</h2>
   </div>
-  <p>The bounds are tested on seven models: GPT-2, OPT-1.3B, Llama-2-7B, Llama-3.1-8B,
-  Mistral-7B, Qwen2.5-7B and the vision transformer ViT-B/16, at 84 profiled layers with widths
-  from 768 to 18,944. Every bound holds on all 13,968 measured cases.</p>
+  <p>The paper measures how tight the bounds are on seven models: GPT-2, OPT-1.3B, Llama-2-7B,
+  Llama-3.1-8B, Mistral-7B, Qwen2.5-7B and the vision transformer ViT-B/16, at 84 profiled layers
+  with widths from 768 to 18,944. This gives 13,968 cases, one for each layer, surrogate and
+  rank.</p>
 
   <figure class="fig l-wide" id="fig-1" aria-labelledby="fig1-title">
     <div class="fig-frame">
