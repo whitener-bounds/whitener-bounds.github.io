@@ -112,11 +112,12 @@
     <p class="eyebrow">In short</p>
     <h2 id="h-summary">One estimator, evaluated at many whiteners</h2>
   </div>
-  <p class="lede">Activation-aware low-rank compression replaces a layer's weight matrix by a
-  rank-\(r\) factorization that preserves the layer's outputs on calibration data. Many such
-  methods evaluate the same classical estimator, reduced-rank regression, at different
-  whitening matrices: the identity, diagonal statistics or damped sample second moments. The
-  paper asks how the error of the whitener transfers to the compressed layer.</p>
+  <p class="lede">Activation-aware low-rank compression replaces each weight matrix by two thin
+  factors chosen to preserve the layer's outputs on calibration data. Many methods compute these
+  factors with the same classical estimator, reduced-rank regression, and differ in the
+  whitener, a stand-in for the activation second moment: the identity, a diagonal matrix or a
+  sample second moment, often damped. The paper studies how errors in the whitener transfer to
+  the compressed layer.</p>
   <div class="stats l-wide">
     <div class="stat"><div class="v">13,968</div><div class="l">measured cases, and every bound of the paper holds on all of them</div></div>
     <div class="stat"><div class="v">54–11,000<small>×</small></div><div class="l">width divided by the effective rank of the activation second moment, over 84 layers</div></div>
@@ -130,7 +131,8 @@
     gap, conditioning or invertibility, and it is exactly the worst case over layers for every pair
     of second moments.</li>
     <li data-n="2"><strong>The factors do not.</strong> The error of the recovered factors grows with the inverse
-    spectral gap, and entirely wrong factors can give near-optimal output.</li>
+    spectral gap, and a nearly exact whitener can give entirely wrong factors and a near-optimal
+    output.</li>
     <li data-n="3"><strong>Damping buys a guarantee.</strong> Activation second moments have small effective
     ranks, which makes \(\rho\) large even for accurate surrogates. For damped surrogates, the
     multiplicative bound applied to the damped objective separates a variance term, governed by an
