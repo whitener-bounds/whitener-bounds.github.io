@@ -310,9 +310,9 @@
     <p>where \(\rho_\lambda:=\rho(\Sigma_m+\lambda I\,\|\,\Sigma+\lambda I)\) and
     \(\rho_\lambda^2\le(1+\varepsilon_\lambda)/(1-\varepsilon_\lambda)\).</p>
   </div>
-  <p>The variance factor is finite as soon as \(\varepsilon_\lambda&lt;1\), which does not require
-  \(\Sigma_m\) to be invertible: damping is what makes a multiplicative guarantee available with
-  fewer calibration tokens than the width. The bias factor is explicit:
+  <p>The variance factor is finite for every \(\lambda&gt;0\), even if \(\Sigma_m\) is singular:
+  damping is what makes a multiplicative guarantee available with fewer calibration tokens than
+  the width. The bias factor is explicit:
   \(\lambda_{\rm rel}=10^{-4}\) costs at most about \(10^{-4}\) of the optimal squared error when
   \(\nu^\star\) is of order one, whereas \(\lambda_{\rm rel}=10^{-1}\) can cost tens of percent.</p>
   <p>How much data the variance term needs depends on the effective dimension
@@ -321,8 +321,8 @@
   \(m\gtrsim d_\lambda/\eta^2\) tokens give \(\|X(W-\widetilde M_\lambda)\|_F^2\le(1+\eta)\mathcal R^2\).
   Calibration tokens, however, come in windows of consecutive text and are far from independent;
   for independent windows, a matrix Bernstein inequality bounds \(\varepsilon_\lambda\) through a
-  single measurable constant, with no restriction on the tails or on the dependence within a
-  window. Both terms can be estimated from two halves of the calibration set, which gives three
+  single measurable constant, a bound on the norm of the whitened windows, whatever the dependence
+  within a window. Both terms can be estimated from two halves of the calibration set, which gives three
   calibration-only rules for the ridge: a certificate, the minimizer of the plug-in bound, and
   split-half cross-validation.</p>
 </section>
@@ -331,23 +331,24 @@
 <section class="chapter" aria-labelledby="h-depth">
   <div class="chapter-head" id="depth">
     <p class="eyebrow">From layers to networks</p>
-    <h2 id="h-depth">Layer errors add up, and independent calibration adds drift</h2>
+    <h2 id="h-depth">Layer errors add up, and independent calibration pays for drift</h2>
   </div>
   <p>A network compresses many layers, each fed by layers that are themselves compressed. If the
   rest of the network is \(L_\ell\)-Lipschitz in the output of layer \(\ell\), the change of the
   network's output is bounded by the layer errors
   \(e_\ell=\|\hat X_\ell(W_\ell-M_\ell)\|_F\) on the activations \(\hat X_\ell\) of the
   compressed prefix:</p>
-  \[ \|N_L-N_0\|_F\ \le\ \sum_{\ell=1}^{L}L_\ell\,e_\ell . \]
+  \[ \|N_K-N_0\|_F\ \le\ \sum_{\ell=1}^{K}L_\ell\,e_\ell . \]
   <p>Sequential calibration estimates the second moment \(\hat\Sigma_\ell\) of these activations,
   so every layer bound applies to it directly. Independent calibration estimates the second
   moment \(\Sigma_\ell\) of the uncompressed network instead, and pays for the difference:</p>
   \[ \rho(\widetilde\Sigma_\ell\,\|\,\hat\Sigma_\ell)\ \le\ \underbrace{\rho(\widetilde\Sigma_\ell\,\|\,\Sigma_\ell)}_{\text{estimation}}\ \cdot\ \underbrace{\rho(\Sigma_\ell\,\|\,\hat\Sigma_\ell)}_{\text{activation drift}} . \]
-  <p>The drift grows with depth and with the aggressiveness of compression. Written with the
-  optimal layer errors \(\hat{\mathcal R}_\ell\), the bound is a sum of layer-wise error ratios
-  weighted by \(L_\ell\hat{\mathcal R}_\ell\): the mean layer-wise excess predicts the
-  end-to-end error when these weights are comparable across layers, and can fail when a surrogate
-  concentrates its excess on layers with large downstream sensitivity.</p>
+  <p>On GPT-2 this drift is large from the second compressed matrix on, and larger under stronger
+  compression. Written with the optimal layer errors \(\hat{\mathcal R}_\ell\), the bound is a sum of
+  layer-wise error ratios weighted by \(L_\ell\hat{\mathcal R}_\ell\): the mean layer-wise excess can be
+  expected to predict the end-to-end error when these weights are comparable across layers, or
+  uncorrelated with the excesses, and can fail when a surrogate concentrates its excess on layers
+  with large downstream sensitivity.</p>
 </section>
 
 <!-- =============================================================== experiments -->
@@ -402,14 +403,14 @@
       </div>
       <div class="fig-paper">
         <a href="assets/img/fig2.svg" title="Open the figure at full size"><img src="assets/img/fig2.svg" width="680" height="418" loading="lazy" decoding="async"
-          alt="Four panels over the compressed matrices of GPT-2: (a) relative hidden-state error after each block, lower with sequential calibration; (b) activation drift, growing with depth and larger at the more aggressive compression; (c) ratio of the local errors of the diagonal and identity whiteners, above one in the second half of the network on compressed activations; (d) downstream sensitivity of each matrix."></a>
+          alt="Four panels over the compressed matrices of GPT-2: (a) relative hidden-state error after each block, lower with sequential calibration; (b) activation drift, which peaks at the fourth matrix and is larger at the more aggressive compression; (c) ratio of the local errors of the diagonal and identity whiteners, above one for most matrices of the second half of the network on compressed activations; (d) downstream sensitivity of each matrix."></a>
       </div>
       <div class="fig-foot">
         <p><strong>(a)</strong> Relative error of the hidden state after each block on held-out
         WikiText-2 at \(\varphi=0.25\), with sequential (solid) and independent (dashed)
         calibration. <strong>(b)</strong> Discrepancy between the second moments of the
         uncompressed and of the compressed prefix at the input of each compressed matrix: the
-        activation drift that independent calibration adds to the whitener error.
+        activation drift, the additional factor of independent calibration.
         <strong>(c)</strong> Ratio of the local errors \(e_\ell\) of the diagonal and identity
         whiteners (independent calibration), on the activations of the compressed network (solid)
         and on clean activations (dashed); below one, the diagonal whitener is better.
@@ -421,8 +422,8 @@
 
   <p>End to end, with one exception discussed below, plain truncation is worst and the sample
   second moment improves with the calibration size; from \(2^{16}\) tokens on it is better than
-  the diagonal and ASVD whiteners in both models, both pipelines and both datasets. On GPT-2 at \(\varphi=0.5\) with sequential calibration, WikiText-2
-  perplexity falls from 2,556 with plain truncation and 218 with the diagonal whitener to 108
+  the diagonal and ASVD whiteners, in both models, on both datasets and with both kinds of
+  calibration. On GPT-2 at \(\varphi=0.5\) with sequential calibration, WikiText-2 perplexity falls from 2,556 with plain truncation and 218 with the diagonal whitener to 108
   with 1,024 calibration tokens, 55.8 with 4,096 and 42.9 with \(2^{18}\), against 42.6 with the
   reference whitener (29.95 uncompressed). On Llama-2-7B at 80% of the parameters, with independent calibration, it falls
   from \(1.8\times10^4\) and 27.0 for the same two whiteners to 24.1 with 4,096 tokens and 8.61
@@ -432,8 +433,8 @@
   layer-wise excess than plain truncation (0.231 against 0.327) but a far higher perplexity
   (\(1.8\times10^4\) against 5,592). The excess is measured on clean activations, on which the
   diagonal whitener is the better of the two for every matrix. On the activations that actually
-  reach each layer, it is worse in the second half of the network (panel c), and the drift that
-  independent calibration adds reaches 61 at \(\varphi=0.5\) and 596 at \(\varphi=0.25\)
+  reach each layer, it is worse for most matrices of the second half of the network (panel c). The
+  drift peaks at the fourth matrix, at 61 for \(\varphi=0.5\) and 596 for \(\varphi=0.25\)
   (panel b).</p>
 </section>
 
