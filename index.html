@@ -153,9 +153,9 @@
   </div>
   <p>A weight matrix \(W\in\mathbb R^{d\times p}\), with \(d\) inputs and \(p\) outputs, is
   replaced by a product of two factors of inner dimension \(r\), which cuts the parameter count of
-  the layer from \(dp\) to \(r(d+p)\). Activation-aware methods push a small calibration batch
-  \(X\in\mathbb R^{m\times d}\) through the network and choose the factorization that best
-  preserves the layer's output:</p>
+  the layer from \(dp\) to \(r(d+p)\). Activation-aware methods choose the factorization that
+  best preserves the layer's output. If the rows of \(X\) are inputs of the layer, they look
+  for</p>
   \[ M^\star\ \in\ \operatorname*{arg\,min}_{\operatorname{rank}(M)\le r}\ \|XW-XM\|_F . \]
   <p>With the activation second moment \(\Sigma:=X^\top X\) and any \(S\) with
   \(S^\top S=\Sigma\), the problem is an ordinary rank-\(r\) approximation in the coordinates
