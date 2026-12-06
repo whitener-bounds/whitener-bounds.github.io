@@ -174,10 +174,10 @@
         <tr><td>Plain SVD</td><td>\(I\)</td><td>none</td></tr>
         <tr><td>FWSVD</td><td>diagonal, Fisher row sums</td><td>optional fine-tuning</td></tr>
         <tr><td>ASVD</td><td>\(\operatorname{diag}\big((\tfrac1m\textstyle\sum_t|X_{ti}|)^{2\alpha}\big)\), \(\alpha=\tfrac12\)</td><td>rank search</td></tr>
-        <tr><td>DRONE</td><td>\(X^\top X\) via the SVD of \(X\)</td><td>none</td></tr>
+        <tr><td>DRONE</td><td>\(X^\top X\) via the SVD of \(X\)</td><td>optional fine-tuning</td></tr>
         <tr><td>SVD-LLM</td><td>Cholesky of \(X^\top X\), shifted if singular</td><td>optional LoRA update</td></tr>
         <tr><td>SVD-LLM V2</td><td>\(X^\top X\)</td><td>per-matrix rank allocation</td></tr>
-        <tr><td>Swift-SVD</td><td>output covariance, projection form</td><td>none</td></tr>
+        <tr><td>Swift-SVD</td><td>output covariance, projection form</td><td>rank allocation</td></tr>
         <tr><td>CARE</td><td>\(\big((1-\alpha)\Sigma^{1/2}+\alpha\lambda I\big)^2\)</td><td>rank allocation; optional healing</td></tr>
       </tbody>
     </table>
