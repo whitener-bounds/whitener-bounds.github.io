@@ -379,9 +379,10 @@
         contiguous 512-token windows (solid) and the same number of tokens sampled independently
         from the same pool (dashed). <strong>(c)</strong> Median squared excess of the damped
         surrogate \(\Sigma_m+\lambda I\) against the relative ridge, pooled over the layers of the
-        six language models. <strong>(d)</strong> Increase of the squared excess caused by the
-        ridge at the largest \(m\), against the bias term \(\lambda_{\rm rel}\nu^\star\) of the
-        damped bound (dashed: equality), all seven models. All ranks are one eighth of full rank.</p>
+        six language models with at most 8,192 inputs. <strong>(d)</strong> Increase of the squared
+        excess caused by the ridge at the largest \(m\), against the bias term
+        \(\lambda_{\rm rel}\nu^\star\) of the damped bound (dashed: equality), for the layers of all
+        seven models with at most 8,192 inputs. All ranks are one eighth of full rank.</p>
       </div>
     </div>
   </figure>
@@ -390,8 +391,8 @@
   so any surrogate that is not close to \(\Sigma\) in its near-null directions has a large
   discrepancy. At equal token counts, contiguous windows give 2.0 to 2.7 times the squared excess
   of tokens sampled independently from the same pool, and need 2.7 to 4.6 times as many tokens
-  to reach the same median excess (panel b): consecutive tokens are strongly dependent, which the
-  window-level bound accounts for. With few calibration tokens stronger damping reduces the
+  to reach the same median squared excess (panel b): consecutive tokens are strongly dependent,
+  which the window-level bound accounts for. With few calibration tokens stronger damping reduces the
   excess, with many it increases it (panel c), and the measured cost of damping lies below its
   bias term in all 1,728 cases (panel d).</p>
 
@@ -420,10 +421,10 @@
     </div>
   </figure>
 
-  <p>End to end, with one exception discussed below, plain truncation is worst and the sample
-  second moment improves with the calibration size; from \(2^{16}\) tokens on it is better than
-  the diagonal and ASVD whiteners, in both models, on both datasets and with both kinds of
-  calibration. On GPT-2 at \(\varphi=0.5\) with sequential calibration, WikiText-2 perplexity falls from 2,556 with plain truncation and 218 with the diagonal whitener to 108
+  <p>End to end, with one exception discussed below, plain truncation is worst, and from
+  \(2^{16}\) tokens on the sample second moment is better than the diagonal and ASVD whiteners, in
+  both models, on both datasets and with both kinds of calibration. It improves with every increase
+  of the calibration set but one, on C4. On GPT-2 at \(\varphi=0.5\) with sequential calibration, WikiText-2 perplexity falls from 2,556 with plain truncation and 218 with the diagonal whitener to 108
   with 1,024 calibration tokens, 55.8 with 4,096 and 42.9 with \(2^{18}\), against 42.6 with the
   reference whitener (29.95 uncompressed). On Llama-2-7B at 80% of the parameters, with independent calibration, it falls
   from \(1.8\times10^4\) and 27.0 for the same two whiteners to 24.1 with 4,096 tokens and 8.61
