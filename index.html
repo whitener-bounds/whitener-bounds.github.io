@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Accurate Must the Whitener Be?</title>
+<meta name="description" content="Companion page to the paper: how errors in the whitener transfer to a layer and to a whole network in activation-aware low-rank compression, with measurements on seven models.">
+<link rel="canonical" href="https://whitener-bounds.github.io/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1a19" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How Accurate Must the Whitener Be?">
+<meta property="og:description" content="Transfer bounds for activation-aware low-rank compression of neural networks.">
+<meta property="og:url" content="https://whitener-bounds.github.io/">
+<meta property="og:image" content="https://whitener-bounds.github.io/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/source-serif-4-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css?v=6">
+<link rel="stylesheet" href="assets/js/lib/katex/katex.min.css">
+<script>
+  // apply a remembered theme before the first paint
+  try {
+    var t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "How Accurate Must the Whitener Be? Transfer Bounds for Activation-Aware Low-Rank Compression of Neural Networks",
+  "author": [{"@type": "Person", "name": "Van Tien Pham", "identifier": "https://orcid.org/0000-0003-3890-7188"}],
+  "datePublished": "2026",
+  "isPartOf": {"@type": "Periodical", "name": "Neurocomputing", "issn": "0925-2312"},
+  "pagination": "135823",
+  "sameAs": "https://doi.org/10.1016/j.neucom.2026.135823",
+  "keywords": ["model compression", "low-rank approximation", "perturbation bounds", "calibration data", "neural networks"],
+  "codeRepository": "https://github.com/whitener-bounds/whitener-bounds",
+  "video": {
+    "@type": "VideoObject",
+    "name": "How Accurate Must the Whitener Be? Transfer Bounds for Low-Rank Compression of Neural Networks",
+    "description": "The bound, the experiments and the recommendations of the paper in nine minutes.",
+    "thumbnailUrl": "https://whitener-bounds.github.io/assets/img/video.jpg",
+    "uploadDate": "2027-01-01T07:19:48-08:00",
+    "duration": "PT8M57S",
+    "url": "https://www.youtube.com/watch?v=u5AE7ke6FMo",
+    "embedUrl": "https://www.youtube.com/embed/u5AE7ke6FMo"
+  }
+}
+</script>
+<script defer src="assets/js/lib/katex/katex.min.js"></script>
+<script defer src="assets/js/lib/katex/auto-render.min.js"></script>
+<script type="module" src="assets/js/figures.js?v=3"></script>
+<script type="module" src="assets/js/main.js?v=4"></script>
+</head>
+<body>
+<a class="visually-hidden" href="#summary">Skip to the summary</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="Back to the top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="12.2" ry="5.4" transform="rotate(-32 16 16)" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/><circle cx="16" cy="16" r="7.4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+      <span class="brand-title">How Accurate Must the Whitener Be?</span>
+    </a>
+    <nav class="navlinks" aria-label="Sections">
+      <a href="#summary">Summary</a>
+      <a href="#video">Video</a>
+      <a href="#setting">Setting</a>
+      <a href="#layer">One layer</a>
+      <a href="#network">Networks</a>
+      <a href="#experiments">Experiments</a>
+      <a href="#advice">Advice</a>
+      <a href="#reproduce">Code</a>
+      <a href="#cite">Cite</a>
+    </nav>
+    <button class="theme-btn" type="button" aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+    </button>
+    <button class="menu-btn" type="button" aria-label="Sections" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+<nav class="mobile-menu" aria-label="Sections">
+  <a href="#summary">Summary</a><a href="#video">Video</a><a href="#setting">Setting</a><a href="#layer">One layer</a><a href="#network">Networks</a>
+  <a href="#experiments">Experiments</a><a href="#advice">Advice</a><a href="#reproduce">Code</a><a href="#cite">Cite</a>
+</nav>
+
+<main class="page" id="top">
+
+<!-- =============================================================== hero -->
+<div class="hero l-wide">
+  <div class="kicker">
+    <span>Neurocomputing</span><span class="dot"></span>
+    <span>2026</span>
+  </div>
+  <h1 class="title">How Accurate Must the Whitener&nbsp;Be?</h1>
+  <p class="subtitle">Transfer Bounds for <span class="nowrap">Activation-Aware</span> <span class="nowrap">Low-Rank</span> Compression of Neural Networks</p>
+  <div class="byline">
+    <a class="author" href="https://vantienpham.github.io/">Van Tien Pham</a>
+    <a class="orcid" href="https://orcid.org/0000-0003-3890-7188" aria-label="ORCID 0000-0003-3890-7188" title="ORCID 0000-0003-3890-7188">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#a6ce39"/><path d="M10.4 23.2H8.6V11.1h1.8zM9.5 9.6a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zM13 11.1h4.8c4.6 0 6.6 3.3 6.6 6.1 0 3-2.4 6.1-6.6 6.1H13zm1.8 10.6h2.9c4.1 0 5-3.1 5-4.5 0-2.3-1.5-4.5-5-4.5h-2.9z" fill="#fff"/></svg>
+    </a>
+  </div>
+  <div class="actions">
+    <a class="btn" href="https://doi.org/10.1016/j.neucom.2026.135823">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.8h6l3 3v9.4h-9zM9.5 1.8v3h3M5.8 8h4.4M5.8 10.8h4.4"/></svg>Paper</a>
+    <a class="btn" href="https://github.com/whitener-bounds/whitener-bounds">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Code and results</a>
+    <a class="btn" href="#video">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="2.9" width="13" height="10.2" rx="2.2"/><path d="M6.6 5.8v4.4L10.3 8z"/></svg>Video</a>
+    <a class="btn" href="assets/whitener-bounds-slides.pdf">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.6 2.4h12.8M2.9 2.4v7.4h10.2V2.4M8 9.8v1.7M5.2 14.2 8 11.5l2.8 2.7"/></svg>Slides</a>
+    <a class="btn ghost" href="#cite">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 4.5h4v4H4.5c0 1.6.6 2.5 2 3M9 4.5h4v4h-2.5c0 1.6.6 2.5 2 3"/></svg>Cite</a>
+  </div>
+</div>
+
+<!-- =============================================================== summary -->
+<section class="chapter" aria-labelledby="h-summary">
+  <div class="chapter-head" id="summary">
+    <p class="eyebrow">In short</p>
+    <h2 id="h-summary">One formula, many whiteners</h2>
+  </div>
+  <p class="lede">Low-rank compression reduces the size of a neural network by replacing each weight
+  matrix by two thin factors. Activation-aware methods choose these factors to preserve the outputs
+  of each layer on calibration data. Many of these methods use one classical formula and differ in
+  the <em>whitener</em>, a matrix that stands in for the second moment of the layer's inputs. Common
+  whiteners are the identity, a diagonal matrix and a sample second moment. The paper studies how
+  errors in the whitener transfer to the compressed layer and to the whole network.</p>
+  <div class="stats">
+    <div class="stat"><div class="v">7<small> models</small></div><div class="l">six language models of up to 8B parameters and a vision transformer</div></div>
+    <div class="stat"><div class="v">3408</div><div class="l">combinations of layer, whitener and rank, each with its measured error and its bound</div></div>
+    <div class="stat"><div class="v">54–10,556<small>×</small></div><div class="l">energy of the strongest input direction over that of the average one, in 84 layers</div></div>
+    <div class="stat"><div class="v">0.92–0.95</div><div class="l">rank correlation of the average layer error with perplexity on WikiText-2, for nine whiteners on GPT-2</div></div>
+  </div>
+  <ol class="findings">
+    <li data-n="1"><strong>One layer.</strong> The output error of a compressed layer is at most \(\rho\)
+    times the smallest possible error, where \(\rho\) measures how far the whitener is from the true
+    second moment. The bound requires no assumption about the weight matrix or the rank.</li>
+    <li data-n="2"><strong>A whole network.</strong> The output error of a compressed network is at most a
+    weighted sum of its layer errors, measured on the inputs that the layers receive in this
+    network.</li>
+    <li data-n="3"><strong>Which whitener.</strong> In every model, most input directions carry almost no
+    energy, and \(\rho\) is large unless the whitener is accurate in these directions too. With enough
+    calibration data, the sample second moment gives better results than the identity and diagonal
+    whiteners.</li>
+    <li data-n="4"><strong>How to calibrate.</strong> For the language models, sequential calibration
+    helped most under strong compression.</li>
+  </ol>
+</section>
+
+<!-- =============================================================== video -->
+<section class="chapter screen-only" aria-labelledby="h-video">
+  <div class="chapter-head" id="video">
+    <p class="eyebrow">Video</p>
+    <h2 id="h-video">The paper in nine minutes</h2>
+  </div>
+  <a class="video" href="https://www.youtube.com/watch?v=u5AE7ke6FMo"><img src="assets/img/video.jpg" width="1440" height="810" loading="lazy" alt="Play the video: How accurate must the whitener be?"></a>
+  <p class="table-caption">The video explains the bound, the experiments and the recommendations. It is
+  also on <a href="https://youtu.be/u5AE7ke6FMo">YouTube</a>, and the
+  <a href="assets/whitener-bounds-slides.pdf">slides</a> are available as a PDF file.</p>
+</section>
+
+<!-- =============================================================== setting -->
+<section class="chapter" aria-labelledby="h-setting">
+  <div class="chapter-head" id="setting">
+    <p class="eyebrow">The setting</p>
+    <h2 id="h-setting">How the compressed layer is computed</h2>
+  </div>
+  <p>A weight matrix \(W\in\mathbb R^{d\times p}\), with \(d\) inputs and \(p\) outputs, is replaced by
+  a product of two factors of inner dimension \(r\). This cuts the parameters from \(dp\) to
+  \(r(d+p)\). Activation-aware methods preserve the output of the layer on typical inputs: if the
+  rows of \(X\) are \(n\) such inputs, they look for</p>
+  \[ M^\star\ \in\ \operatorname*{arg\,min}_{\operatorname{rank}(M)\le r}\ \|XW-XM\|_F . \]
+  <p>The problem depends on the inputs only through their second moment \(\Sigma:=X^\top X/n\). For a
+  unit vector \(u\), the number \(u^\top\Sigma u\) is the <em>energy</em> of the inputs in the
+  direction \(u\). The solution is a classical formula: if the columns of \(V_r\) are the \(r\)
+  leading eigenvectors of \(W^\top\Sigma W\), then</p>
+  \[ M^\star\ =\ WV_rV_r^\top . \]
+  <p>In practice, a whitener \(\widetilde\Sigma\) takes the place of \(\Sigma\), and the compressed
+  layer becomes</p>
+  \[ \widetilde M\ =\ W\widetilde V_r\widetilde V_r^\top , \]
+  <p>where the columns of \(\widetilde V_r\) are the \(r\) leading eigenvectors of
+  \(W^\top\widetilde\Sigma W\). This layer would be the best one if the second moment of the inputs
+  were \(\widetilde\Sigma\). The formula needs no matrix inverse, and multiplying the whitener by a
+  positive number does not change the result.</p>
+  <div class="table-wrap">
+    <table class="methods">
+      <thead><tr><th scope="col">Method</th><th scope="col">Whitener</th><th scope="col">Other steps</th></tr></thead>
+      <tbody>
+        <tr><td>Plain SVD</td><td>identity</td><td>none</td></tr>
+        <tr><td>FWSVD</td><td>diagonal: Fisher information of each row of \(W\)</td><td>optional fine-tuning</td></tr>
+        <tr><td>ASVD</td><td>diagonal: mean absolute value of each input</td><td>rank search</td></tr>
+        <tr><td>DRONE</td><td>sample second moment</td><td>optional fine-tuning</td></tr>
+        <tr><td>SVD-LLM</td><td>sample second moment, shifted if singular</td><td>optional LoRA update</td></tr>
+        <tr><td>SVD-LLM V2</td><td>sample second moment</td><td>per-matrix rank allocation</td></tr>
+        <tr><td>Swift-SVD</td><td>sample second moment</td><td>rank allocation</td></tr>
+        <tr><td>CARE</td><td>sample second moment with a shrunk square root</td><td>rank allocation; optional fine-tuning</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-caption">Low-rank compression methods whose factorization step is this formula with some
+  whitener (upper part of Table 1 of the paper, which gives the references). The bound below applies
+  to this step. It does not cover the other steps, such as rank allocation and fine-tuning.</p>
+</section>
+
+<!-- =============================================================== one layer -->
+<section class="chapter" aria-labelledby="h-layer">
+  <div class="chapter-head" id="layer">
+    <p class="eyebrow">From the whitener to the layer</p>
+    <h2 id="h-layer">A bound on the output error</h2>
+  </div>
+  <p>A whitener is accurate if it gives every direction the right energy. A common factor does not
+  matter, since it does not change \(\widetilde M\).</p>
+  <div class="prop">
+    <div class="prop-title">Definition<span>Discrepancy</span></div>
+    <p>Let \(a\) and \(b\) be positive numbers such that</p>
+    \[ a\,u^\top\Sigma u\ \le\ u^\top\widetilde\Sigma u\ \le\ b\,u^\top\Sigma u\quad\text{for every }u\in\mathbb R^d. \]
+    <p>The <em>discrepancy</em> \(\rho\) between \(\widetilde\Sigma\) and \(\Sigma\) is the smallest possible
+    value of \(\sqrt{b/a}\).</p>
+  </div>
+  <p>It is \(1\) when \(\widetilde\Sigma\) is a multiple of \(\Sigma\), and infinite when no such \(a\)
+  and \(b\) exist. A discrepancy of \(2\), for example, means that the whitener misjudges the energy
+  of some direction, relative to another one, by a factor of \(4\). The error of a layer \(M\) is the
+  root-mean-square change of its output, \(e(M):=\|XW-XM\|_F/\sqrt n\).</p>
+  <div class="prop">
+    <div class="prop-title">Theorem<span>Transfer bound</span></div>
+    <p>For every layer \(W\) and every rank \(r\),</p>
+    \[ e(\widetilde M)\ \le\ \rho\;e(M^\star). \]
+  </div>
+  <p>In words, an inexact whitener increases the error by at most a factor of \(\rho\). The theorem
+  assumes nothing about the layer, the rank or the inputs. In particular, it needs no gap between
+  singular values, and \(\Sigma\) and \(\widetilde\Sigma\) need not be invertible.</p>
+  <div class="table-wrap">
+    <table class="methods numbers">
+      <thead><tr><th scope="col">Whitener</th><th scope="col">Relative error</th><th scope="col">Bound \(\rho\)</th></tr></thead>
+      <tbody>
+        <tr><td>identity (plain SVD)</td><td>1.313</td><td>1388</td></tr>
+        <tr><td>diagonal</td><td>1.232</td><td>708</td></tr>
+        <tr><td>ASVD</td><td>1.218</td><td>706</td></tr>
+        <tr><td>sample, 2<sup>10</sup> tokens</td><td>1.126</td><td>65.0</td></tr>
+        <tr><td>sample, 2<sup>12</sup> tokens</td><td>1.052</td><td>10.6</td></tr>
+        <tr><td>sample, 2<sup>14</sup> tokens</td><td>1.016</td><td>3.95</td></tr>
+        <tr><td>sample, 2<sup>16</sup> tokens</td><td>1.006</td><td>2.60</td></tr>
+        <tr><td>sample, 2<sup>18</sup> tokens</td><td>1.003</td><td>1.95</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-caption">Whiteners on one layer of GPT-2: the first MLP matrix of the middle block, at
+  rank 96 (Table 4 of the paper). The relative error is \(e(\widetilde M)/e(M^\star)\), which is 1 for the
+  best possible layer. The bound is far above the measured error, because it covers every possible
+  weight matrix. It still ranks the eight whiteners in the right order.</p>
+</section>
+
+<!-- =============================================================== networks -->
+<section class="chapter" aria-labelledby="h-network">
+  <div class="chapter-head" id="network">
+    <p class="eyebrow">From layers to networks</p>
+    <h2 id="h-network">Layer errors add up</h2>
+  </div>
+  <p>In a compressed network, each layer receives its inputs from layers that are themselves
+  compressed. Let \(e_\ell\) be the error of the compressed layer \(\ell\), measured on the inputs that
+  it receives in the compressed network. Suppose that the rest of the original network amplifies a
+  change in the output of this layer by at most a factor of \(L_\ell\), its <em>sensitivity</em>. The
+  output error \(E\) of the compressed network then satisfies</p>
+  \[ E\ \le\ \sum_{\ell=1}^{K}L_\ell\,e_\ell . \]
+  <p>The two ways to calibrate differ in whether they use these inputs. <em>Independent
+  calibration</em> computes all second moments in the original network. <em>Sequential
+  calibration</em> compresses the layers in order and computes each second moment with the previous
+  layers already compressed. Only sequential calibration uses the inputs that matter in the bound.
+  Independent calibration suffers from <em>activation drift</em>: the inputs of a layer change when
+  the layers before it are compressed.</p>
+  <p>The sensitivities are not known in advance, so the paper uses this bound to identify the
+  quantities that matter, not to compute the error of a network.</p>
+</section>
+
+<!-- =============================================================== experiments -->
+<section class="chapter" aria-labelledby="h-experiments">
+  <div class="chapter-head" id="experiments">
+    <p class="eyebrow">Experiments</p>
+    <h2 id="h-experiments">What the measurements show</h2>
+  </div>
+  <p>The paper compares the identity (plain SVD), the diagonal of the sample second moment, the ASVD
+  whitener and the sample second moment on 84 layers of seven models: GPT-2, OPT-1.3B, Llama-2-7B,
+  Llama-3.1-8B, Mistral-7B, Qwen2.5-7B and the vision transformer ViT-B/16. It also compresses GPT-2,
+  Llama-2-7B and ViT-B/16 as whole networks.</p>
+
+  <h3>Most directions carry almost no energy</h3>
+  <p>The effective rank of the second moment is the total energy divided by the energy of the strongest
+  direction. It lies between 1.06 and 41.5, for layers with 768 to 18,944 inputs. This holds in every
+  model and at every depth. When most directions carry so little energy, the discrepancy \(\rho\) is
+  large unless the whitener is accurate in these directions too.</p>
+
+  <figure class="fig stacked" id="fig-1" aria-labelledby="fig1-title">
+    <div class="fig-frame">
+      <div class="fig-head">
+        <p class="fig-title" id="fig1-title">Figure 1. Single layers</p>
+        <p class="fig-sub">Point at the charts or tap them to read the values.</p>
+      </div>
+      <div class="panels">
+        <noscript><div class="fig-paper"><img src="assets/img/fig1.svg" width="680" height="214" alt="Two panels: (a) effective rank against the number of inputs for the layers of seven models, always far below the number of inputs; (b) median excess of the sample second moment against the number of calibration tokens for three models, falling from 13 to 38 percent at 1024 tokens to 0.6 to 2.4 percent at 262,144, with independent tokens below consecutive ones."></div></noscript>
+      </div>
+      <div class="fig-foot">
+        <p><strong>(a)</strong> Effective rank of the second moment \(\Sigma\) for the 84 layers (dots), and
+        their number of inputs (vertical marks).</p>
+        <p><strong>(b)</strong> Excess of the sample second moment, that is the
+        relative error minus one, against the number of calibration tokens, for windows of consecutive
+        tokens (solid) and tokens drawn independently from the same text (dashed); medians over the
+        layers of each model, at one eighth of full rank.</p>
+      </div>
+    </div>
+  </figure>
+
+  <p>Each time the calibration set grows fourfold, the excess falls by roughly half. Consecutive tokens
+  resemble each other and carry less information: about three to five times as many are needed to
+  reach the same median error as with independent tokens. With the largest calibration sets, the
+  sample second moment has a smaller error than the three other whiteners in all 336 combinations of
+  layer and rank.</p>
+
+  <h3>Whole networks</h3>
+  <p>The whitener makes a large difference. With \(2^{14}\) calibration tokens or more, the sample second
+  moment gives a lower perplexity than the three other whiteners on GPT-2 and Llama-2-7B, on
+  WikiText-2 and on C4, with both kinds of calibration.</p>
+  <div class="table-wrap">
+    <table class="methods numbers">
+      <thead>
+        <tr><th scope="col"></th><th scope="colgroup" colspan="2">GPT-2, rank kept</th><th scope="colgroup" colspan="2">Llama-2-7B, parameters kept</th></tr>
+        <tr><th scope="col">Whitener</th><th scope="col">50%</th><th scope="col">25%</th><th scope="col">80%</th><th scope="col">60%</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>identity (plain SVD)</td><td>2556</td><td>5592</td><td>18,119</td><td>39,571</td></tr>
+        <tr><td>diagonal</td><td>232.5</td><td>18,268</td><td>27.00</td><td>574.2</td></tr>
+        <tr><td>ASVD</td><td>471.9</td><td>10,002</td><td>99.30</td><td>4342</td></tr>
+        <tr><td>sample, 2<sup>12</sup> tokens</td><td>61.40</td><td>1058</td><td>24.14</td><td>112.4</td></tr>
+        <tr><td>sample, 2<sup>14</sup> tokens</td><td>48.49</td><td>639.2</td><td>11.48</td><td>30.95</td></tr>
+        <tr><td>sample, 2<sup>16</sup> tokens</td><td>45.31</td><td>484.1</td><td>9.44</td><td>20.46</td></tr>
+        <tr><td>sample, 2<sup>18</sup> tokens</td><td>44.51</td><td>436.9</td><td>8.61</td><td>17.15</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-caption">Perplexity on WikiText-2 with independent calibration, lower is better (from
+  Table 5 of the paper). The original models have 29.95 (GPT-2) and 5.47 (Llama-2-7B). In GPT-2, all
+  MLP matrices are compressed to a fraction \(\varphi\) of their full rank, here 0.5 and 0.25. In
+  Llama-2-7B, every linear layer of every block is compressed.</p>
+  <p>On ViT-B/16 too, the sample second moment is the best whitener when it is computed from enough
+  images. At \(\varphi=0.25\) with independent calibration, the accuracy falls from 84.5% to 6.3% with
+  plain SVD and to 26.3% with the ASVD whitener, but only to 58.4% with the sample second moment of
+  1024 images.</p>
+
+  <h3>Layer errors largely predict the ranking</h3>
+  <p>On GPT-2, the average layer error ranks nine whiteners in nearly the same order as perplexity on
+  WikiText-2, with a rank correlation of 0.92 to 0.95. The main exceptions are the diagonal and ASVD
+  whiteners. At \(\varphi=0.25\), their average layer error is smaller than that of plain SVD, but their
+  perplexity is larger. Figure&nbsp;2 shows one reason for the diagonal whitener. On the inputs of the
+  original network, it is better than plain SVD for every matrix. On the inputs of the compressed
+  network, it is worse for most matrices of the second half of the network. This effect alone does not
+  decide which whitener gives the better network, however. At \(\varphi=0.5\) it is also present, but the
+  diagonal whitener gives a much lower perplexity than plain SVD.</p>
+
+  <figure class="fig" id="fig-2" aria-labelledby="fig2-title">
+    <div class="fig-frame">
+      <div class="fig-head">
+        <p class="fig-title" id="fig2-title">Figure 2. The diagonal whitener against plain SVD</p>
+        <p class="fig-sub">GPT-2 with all MLP matrices compressed.</p>
+      </div>
+      <div class="panels">
+        <noscript><div class="fig-paper"><img src="assets/img/fig2.svg" width="500" height="284" alt="Error of the diagonal whitener divided by that of plain SVD for the 24 MLP matrices of GPT-2: on the inputs of the original network always below one, on the inputs of the compressed network above one for most matrices of the second half."></div></noscript>
+      </div>
+      <div class="fig-foot">
+        <p>Error of the diagonal whitener divided by that of plain SVD, for each MLP matrix, with
+        independent calibration. The errors are measured on the inputs that the matrix receives in the
+        compressed network (blue) or in the original network (gray). Below one, the diagonal
+        whitener is better.</p>
+      </div>
+    </div>
+  </figure>
+
+  <h3>Sequential or independent calibration</h3>
+  <p>The inputs drift as soon as the first matrix is compressed, and they drift more under stronger
+  compression. Sequential calibration takes this drift into account. On GPT-2, it lowers the
+  WikiText-2 perplexity of every sample second moment, two- to fourfold at \(\varphi=0.25\) and by 4 to
+  11% at \(\varphi=0.5\). On ViT-B/16, it brings no consistent gain.</p>
+
+  <figure class="fig stacked" id="fig-3" aria-labelledby="fig3-title">
+    <div class="fig-frame">
+      <div class="fig-head">
+        <p class="fig-title" id="fig3-title">Figure 3. Activation drift and its effect</p>
+        <p class="fig-sub">GPT-2 with all MLP matrices compressed.</p>
+      </div>
+      <div class="panels">
+        <noscript><div class="fig-paper"><img src="assets/img/fig3.svg" width="680" height="213" alt="Two panels: (a) activation drift for the 24 matrices, equal to one at the first, highest at the fourth, and larger at the stronger compression; (b) relative error of the hidden states after each block, highest with plain SVD, and lower with sequential than with independent calibration."></div></noscript>
+      </div>
+      <div class="fig-foot">
+        <p><strong>(a)</strong> Activation drift: discrepancy \(\rho\) between the second moments of the
+        inputs of each matrix before and after the compression of the previous ones, with the reference
+        whitener.</p>
+        <p><strong>(b)</strong> Relative error of the hidden states after each block at
+        \(\varphi=0.25\), with sequential (solid) and independent (dashed) calibration; plain SVD needs
+        no calibration.</p>
+      </div>
+    </div>
+  </figure>
+</section>
+
+<!-- =============================================================== advice -->
+<section class="chapter" aria-labelledby="h-advice">
+  <div class="chapter-head" id="advice">
+    <p class="eyebrow">Practical recommendations</p>
+    <h2 id="h-advice">How accurate must the whitener be?</h2>
+  </div>
+  <p>The results suggest an answer to the question in the title. To guarantee an error close to the
+  smallest possible one, the bound needs a whitener with \(\rho\) close to 1. In the experiments, much
+  less accuracy was enough. On the GPT-2 layer above, the sample second moment of \(2^{14}\) tokens has
+  \(\rho=3.95\), but its error is only 1.6% above the smallest possible one. When GPT-2 and Llama-2-7B
+  were compressed, the same number of tokens was enough to give a lower perplexity than the identity
+  and diagonal whiteners. The results also suggest four
+  rules:</p>
+  <ol class="findings">
+    <li data-n="1"><strong>Avoid the inverse.</strong> Compute the compressed layer as
+    \(W\widetilde V_r\widetilde V_r^\top\). This needs no inverse, so it can be used even when the
+    calibration set has fewer tokens than the layer has inputs.</li>
+    <li data-n="2"><strong>Use a sample second moment and enough data.</strong> The calibration set should
+    have more tokens than the rank of the compressed layers. In the measurements, four times as many
+    were enough to avoid very large errors.</li>
+    <li data-n="3"><strong>Calibrate language models sequentially under strong compression.</strong> Under
+    milder compression the gain is smaller, and independent calibration is simpler.</li>
+    <li data-n="4"><strong>Use the layer errors as a guide, not as a final test.</strong> They ranked the
+    whiteners well in most settings, but they are measured on the inputs that the layers receive in
+    the original network.</li>
+  </ol>
+</section>
+
+<!-- =============================================================== reproduce -->
+<section class="chapter" aria-labelledby="h-reproduce">
+  <div class="chapter-head" id="reproduce">
+    <p class="eyebrow">Code and results</p>
+    <h2 id="h-reproduce">Reproduce every number</h2>
+  </div>
+  <p>The <a href="https://github.com/whitener-bounds/whitener-bounds">code
+  repository</a> holds the experiments, the summaries of their runs, and the scripts that turn these
+  summaries into the tables, the figures and the <a href="https://github.com/whitener-bounds/whitener-bounds/blob/main/tex/numbers.md">numbers
+  quoted in the text</a>. The scripts need only a CPU and the Python standard library:</p>
+  <div class="copy-wrap">
+<pre class="code no-math" id="repro">git clone https://github.com/whitener-bounds/whitener-bounds
+cd whitener-bounds
+make check    <span class="c"># results/ -&gt; tables, figures and numbers, verified byte for byte</span></pre>
+    <button class="linkbtn copy-btn" type="button" data-copy="#repro">Copy</button>
+  </div>
+  <p>Rerunning the experiments needs a CUDA GPU, with 80 GB for the 7–8B models; the repository
+  lists the runs with their arguments.</p>
+</section>
+
+<!-- =============================================================== cite -->
+<section class="chapter" aria-labelledby="h-cite">
+  <div class="chapter-head" id="cite">
+    <p class="eyebrow">Citation</p>
+    <h2 id="h-cite">Cite this work</h2>
+  </div>
+  <p class="cite-text">V.T. Pham, How accurate must the whitener be? Transfer bounds for activation-aware low-rank
+  compression of neural networks, Neurocomputing (2026)&nbsp;135823.
+  <a class="nowrap" href="https://doi.org/10.1016/j.neucom.2026.135823">doi:10.1016/j.neucom.2026.135823</a></p>
+  <div class="bib copy-wrap">
+<pre id="bibtex" class="no-math">@article{pham2026whitener,
+  author  = {Pham, Van Tien},
+  title   = {How Accurate Must the Whitener Be? {T}ransfer Bounds for
+             Activation-Aware Low-Rank Compression of Neural Networks},
+  journal = {Neurocomputing},
+  pages   = {135823},
+  year    = {2026},
+  doi     = {10.1016/j.neucom.2026.135823}
+}</pre>
+    <button class="linkbtn copy-btn" type="button" data-copy="#bibtex">Copy BibTeX</button>
+  </div>
+</section>
+
+<footer class="footer l-wide">
+  <div class="footer-grid">
+    <div>
+      <h5>How Accurate Must the Whitener Be?</h5>
+      <p style="margin:0">Companion page to the paper. The figures and the results quoted here are
+      from the paper; the site's code is under the Apache License 2.0. Questions and corrections are welcome as
+      <a href="https://github.com/whitener-bounds/whitener-bounds/issues">issues on the code repository</a>.</p>
+    </div>
+    <div>
+      <h5>Paper</h5>
+      <ul><li><a href="https://doi.org/10.1016/j.neucom.2026.135823">Article in Neurocomputing</a></li><li><a href="#summary">Summary</a></li><li><a href="#cite">BibTeX</a></li></ul>
+    </div>
+    <div>
+      <h5>Code and results</h5>
+      <ul><li><a href="https://github.com/whitener-bounds/whitener-bounds">whitener-bounds</a></li><li><a href="https://github.com/whitener-bounds/whitener-bounds/tree/main/results">Run summaries</a></li><li><a href="https://github.com/whitener-bounds/whitener-bounds.github.io">Source of this page</a></li></ul>
+    </div>
+    <iframe class="visitors" title="Map of the visitors of this page" data-src="assets/visitors.html" sandbox="allow-scripts allow-top-navigation-by-user-activation"></iframe>
+  </div>
+</footer>
+</main>
+</body>
+</html>
